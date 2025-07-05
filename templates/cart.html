@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart</title>
+    <link rel="stylesheet"
+    href="{{url_for('static',
+    filename='styles.css')}}">
+</head>
+<body>
+    <h2>Your Cart</h2>
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Item Name</th>
+                <th>Price</th>
+                <th>Quantity</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody id="cart-items"></tbody>
+    </table>
+    
+    <p><strong>Total: ₹<span id="total-price">0.00</span></strong></p>
+    <p id="empty-cart-message" style="display: none;">Your cart is empty.</p>
+
+    <button id="checkout-btn" style="display: none;" onclick="window.location.href='/checkout'">Proceed to Checkout</button>
+    <button onclick="clearCart()" style="background-color: orange; color: white; padding: 10px 20px; border: none; cursor: pointer;">Clear Cart</button>
+
+    <a href="{{ url_for('home') }}" style="background-color: orange; color: white; padding: 10px 20px; text-decoration: none; border: none; margin-left: 10px;">Back to Home</a>
+
+    <a href="{{ url_for('menu') }}" style="background-color: orange; color: white; padding: 10px 20px; text-decoration: none; border: none; margin-left: 10px;">Back to Menu</a>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            loadCart();
+        });
+
+        function loadCart() {
+            let cart = JSON.parse(localStorage.getItem("cart")) || [];
+            const cartTable = document.getElementById("cart-items");
+            const totalPriceEl = document.getElementById("total-price");
+            const emptyCartMessage = document.getElementById("empty-cart-message");
+            const checkoutBtn = document.getElementById("checkout-btn");
+
+            cartTable.innerHTML = "";
+            let totalPrice = 0;
+
+            if (cart.length === 0) {
+                emptyCartMessage.style.display = "block";
+                checkoutBtn.style.display = "none";
+                return;
+            }
+
+            emptyCartMessage.style.display = "none";
+            checkoutBtn.style.display = "block";
+
+            cart.forEach((item, index) => {
+                totalPrice += item.price * item.quantity;
+                cartTable.innerHTML += `
+                    <tr>
+                        <td>${item.name}</td>
+                        <td>₹${item.price.toFixed(2)}</td>
+                        <td>${item.quantity}</td>
+                        <td>
+                            <button onclick="removeFromCart(${index})">Remove</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            totalPriceEl.textContent = totalPrice.toFixed(2);
+        }
+
+        function removeFromCart(index) {
+            let cart = JSON.parse(localStorage.getItem("cart")) || [];
+            cart.splice(index, 1);
+            localStorage.setItem("cart", JSON.stringify(cart));
+            alert("Item removed from cart!");
+            loadCart();
+        }
+
+        function clearCart() {
+            localStorage.removeItem("cart");
+            alert("Cart cleared!");
+            loadCart();
+        }
+    </script>
+</body>
+</html>

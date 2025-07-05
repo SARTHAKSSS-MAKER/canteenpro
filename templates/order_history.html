@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+
+    <h1>Order History</h1>
+
+    <!-- Buttons Container -->
+    <div style="text-align: center; margin: 20px;">
+        <a href="{{ url_for('home') }}" style="
+            padding: 12px 25px;
+            background-color: orange;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+        ">Back to Home</a>
+
+        <button onclick="printOrderHistory()" style="
+            padding: 12px 25px;
+            background-color: orange;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        ">Print Order History</button>
+    </div>
+
+    <div id="order-history-container">
+        <!-- Check if there are orders -->
+        {% if orders %}
+            {% for order in orders %}
+                <div class="order-item">
+                    <p><strong>Order ID:</strong> {{ order[0] }}</p>
+                    <p><strong>Item ID:</strong> {{ order[2] }}</p>
+                    <p><strong>Quantity:</strong> {{ order[3] }}</p>
+                    <p><strong>Order Date:</strong> {{ order[4] }}</p>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No orders found.</p>
+        {% endif %}
+    </div>
+
+    <script>
+        function printOrderHistory() {
+            const printContents = document.getElementById('order-history-container').innerHTML;
+            const originalContents = document.body.innerHTML;
+
+            document.body.innerHTML = `
+                <h1 style="text-align: center;">Order History</h1>
+                ${printContents}
+            `;
+
+            window.print();
+            document.body.innerHTML = originalContents;
+            location.reload(); // reload to bring back full page
+        }
+    </script>
+
+</body>
+</html>
+

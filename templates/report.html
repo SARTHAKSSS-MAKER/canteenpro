@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report</title>
+</head>
+<body>
+    <h2>Generate Report</h2>
+    <form action="{{ url_for('generate_report') }}" method="POST">
+        <label for="start_date">Start Date:</label>
+        <input type="date" name="start_date" required><br><br>
+        <label for="end_date">End Date:</label>
+        <input type="date" name="end_date" required><br><br>
+        <button type="submit">Generate Report</button>
+    </form>
+
+    {% if report %}
+        <h3>Generated Report</h3>
+        <p><strong>From:</strong> {{ report.start_date }} <strong>To:</strong> {{ report.end_date }}</p>
+        <table border="1">
+            <thead>
+                <tr>
+                    <th>Order ID</th>
+                    <th>User ID</th>
+                    <th>Item ID</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in report.orders %}
+                    <tr>
+                        <td>{{ order[0] }}</td>
+                        <td>{{ order[1] }}</td>
+                        <td>{{ order[2] }}</td>
+                        <td>{{ order[3] }}</td>
+                        <td>{{ order[4] }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+    <a href="{{ url_for('home') }}">Back to Home</a>
+</body>
+</html>

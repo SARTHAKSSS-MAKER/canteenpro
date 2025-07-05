@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Support</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body style="background-color: #f2f2f2; text-align: center; padding: 50px;">
+
+    <h1 style="font-size: 2.5em; margin-bottom: 20px;">Support</h1>
+
+    <p style="font-size: 1.2em;">If you have any questions, feel free to contact us.</p>
+
+    <div style="margin-top: 20px;">
+        <p style="font-size: 1.2em; font-weight: bold;">Phone: 
+            <a href="tel:+918766073743" style="color: purple; text-decoration: none;">+91 8766073743</a>
+        </p>
+        <p style="font-size: 1.2em; font-weight: bold;">Email: 
+            <a href="mailto:sarthakpoojary2005@gmail.com" style="color: purple; text-decoration: none;">sarthakpoojary2005@gmail.com</a>
+        </p>
+    </div>
+
+    <div style="margin-top: 30px;">
+        <a href="{{ url_for('home') }}" style="
+            padding: 12px 25px;
+            background-color: orange;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            margin-right: 10px;
+        ">Back to Home</a>
+    </div>
+
+</body>
+</html>

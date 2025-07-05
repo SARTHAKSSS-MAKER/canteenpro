@@ -1,0 +1,100 @@
+/* General Styling */
+body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+    background-color: #f4f4f4;
+}
+
+/* Header Styling */
+header {
+    background: #ff6600;
+    color: white;
+    padding: 15px;
+    font-size: 24px;
+}
+
+/* Navigation */
+nav {
+    margin: 20px 0;
+}
+
+button {
+    background: #ff6600;
+    color: white;
+    padding: 10px 20px;
+    margin: 5px;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+    font-size: 16px;
+}
+
+button:hover {
+    background: #e65c00;
+}
+
+/* Content Sections */
+.content {
+    margin: 20px auto;
+    padding: 20px;
+    background: white;
+    width: 60%;
+    border-radius: 8px;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Tables */
+table {
+    width: 80%;
+    margin: 20px auto;
+    border-collapse: collapse;
+    background: white;
+}
+
+th, td {
+    border: 1px solid #ddd;
+    padding: 10px;
+    text-align: center;
+}
+
+th {
+    background: #ff6600;
+    color: white;
+}
+
+/* Hidden Sections */
+.hidden {
+    display: none;
+}
+
+/* Cart Page */
+.cart-container {
+    margin: 20px auto;
+    padding: 20px;
+    width: 50%;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.1);
+}
+#order-history-container {
+    width: 80%;
+    margin: 30px auto;
+    padding: 20px;
+}
+
+.order-item {
+    background-color: #ff6600;
+    border: 2px solid white;
+    margin-bottom: 15px;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0px 2px 5px #ff6600;
+    text-align: left;
+}
+
+.order-item p {
+    margin: 5px 0;
+    color: white;
+}
