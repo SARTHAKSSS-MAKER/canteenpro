@@ -565,3 +565,78 @@ select.form-control option { background: #14151e; color: #fff; }
   .nav-links { display: none; }
   .hide-sm { display: none; }
 }
+
+/* Mobile App-Style Bottom Nav & Full Responsive Polish */
+.mobile-bottom-nav {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .page-wrapper {
+    padding-top: 76px;
+    padding-bottom: 96px;
+  }
+
+  /* Stack 2-column layouts cleanly on phones */
+  [style*="1.5fr"],
+  [style*="1.1fr"],
+  [style*="0.9fr 1.3fr"],
+  [style*="1fr 1fr;gap:24px"] {
+    grid-template-columns: 1fr !important;
+  }
+
+  .mobile-bottom-nav {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    padding: 6px 8px;
+    background: rgba(12, 13, 20, 0.92);
+    backdrop-filter: blur(18px);
+    border-top: 1px solid var(--border);
+    z-index: 150;
+  }
+
+  .mob-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    color: var(--muted);
+    font-size: 1.1rem;
+    padding: 4px 10px;
+    border-radius: 10px;
+    transition: color 0.2s, background 0.2s;
+  }
+
+  .mob-nav-item small {
+    font-size: 0.7rem;
+    font-weight: 600;
+  }
+
+  .mob-nav-item.active {
+    color: var(--accent-2);
+    background: rgba(255, 107, 44, 0.14);
+  }
+}
+
+@media (max-width: 600px) {
+  .brand { font-size: 1.15rem; gap: 6px; }
+  .nav-actions { gap: 6px; }
+  .btn-sm { padding: 7px 10px; font-size: 0.78rem; }
+  .hero-section { padding: 20px 0 36px; }
+  .hero-metrics { flex-wrap: wrap; gap: 18px; }
+  .glass-panel { padding: 18px; }
+  .dish-grid { grid-template-columns: 1fr; }
+  .stage-3d-wrap { height: 290px; }
+  .floating-badge { padding: 7px 10px; font-size: 0.72rem; gap: 6px; }
+  .floating-badge.top-left { top: 10px; left: 10px; }
+  .floating-badge.bottom-right { bottom: 10px; right: 10px; }
+  .drawer-item { flex-wrap: wrap; }
+  .toast-container { bottom: 76px; right: 14px; left: 14px; }
+}

@@ -63,6 +63,36 @@
     {% block content %}{% endblock %}
   </main>
 
+  <!-- Mobile App-Style Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+    <a href="{{ url_for('home') }}" class="mob-nav-item {% if request.endpoint == 'home' %}active{% endif %}">
+      <span>🏠</span><small>Home</small>
+    </a>
+    <a href="{{ url_for('menu') }}" class="mob-nav-item {% if request.endpoint == 'menu' %}active{% endif %}">
+      <span>🍛</span><small>Menu</small>
+    </a>
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('order_history') }}" class="mob-nav-item {% if request.endpoint == 'order_history' %}active{% endif %}">
+        <span>📦</span><small>Orders</small>
+      </a>
+      <a href="{{ url_for('support') }}" class="mob-nav-item {% if request.endpoint == 'support' %}active{% endif %}">
+        <span>💬</span><small>Help</small>
+      </a>
+      {% if current_user.role == 'admin' %}
+        <a href="{{ url_for('admin_dashboard') }}" class="mob-nav-item {% if request.endpoint == 'admin_dashboard' %}active{% endif %}">
+          <span>⚡</span><small>Admin</small>
+        </a>
+      {% endif %}
+    {% else %}
+      <a href="{{ url_for('cart') }}" class="mob-nav-item {% if request.endpoint == 'cart' %}active{% endif %}">
+        <span>🛒</span><small>Tray</small>
+      </a>
+      <a href="{{ url_for('login') }}" class="mob-nav-item {% if request.endpoint == 'login' %}active{% endif %}">
+        <span>🔐</span><small>Login</small>
+      </a>
+    {% endif %}
+  </nav>
+
   <footer class="footer">
     <div class="container footer-inner">
       <div class="brand">
