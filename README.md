@@ -2,7 +2,7 @@
 
 A full-stack campus canteen ordering and live kitchen management platform built with **Flask**, **SQLAlchemy**, **Three.js**, and **Vanilla JS**. Designed to eliminate counter queues with real-time order tracking, role-based access control, and an interactive 3D storefront.
 
-> **Live Demo:** _[Add your Render URL here after Step 4]_  
+> **Live Demo:** [ https://canteenpro-fuo4.onrender.com ](https://canteenpro-fuo4.onrender.com) 
 > **Demo Accounts (1-Click Login available on site):**  
 > - **Student:** `student@canteenpro.com` / `student123`  
 > - **Admin:** `admin@canteenpro.com` / `admin123`
