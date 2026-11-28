@@ -1,6 +1,43 @@
 {% extends "base.html" %}
 {% block title %}CanteenPro 2.0 — Next-Gen Campus Ordering{% endblock %}
 
+{% block extra_head %}
+<style>
+  .hero-dish-orb {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 225px;
+    height: 225px;
+    border-radius: 50%;
+    padding: 7px;
+    background: linear-gradient(135deg, rgba(255, 107, 44, 0.95), rgba(255, 179, 71, 0.25));
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.78), 0 0 55px rgba(255, 107, 44, 0.38);
+    transform: translate(-50%, -50%) perspective(800px);
+    transition: transform 0.14s ease-out;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .hero-dish-orb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+    border: 3px solid #10111a;
+  }
+  .floating-badge {
+    z-index: 4;
+  }
+  @media (max-width: 900px) {
+    .hero-dish-orb {
+      width: 170px;
+      height: 170px;
+    }
+  }
+</style>
+{% endblock %}
+
 {% block content %}
 <section class="hero-section">
   <div class="container hero-grid">
@@ -38,9 +75,14 @@
       </div>
     </div>
 
-    <!-- Interactive Three.js 3D Stage -->
+    <!-- Hybrid Three.js Orbit + 3D Floating Biryani Platter -->
     <div class="stage-3d-wrap">
       <canvas id="hero3dCanvas"></canvas>
+
+      <div class="hero-dish-orb" id="heroDishOrb">
+        <img src="{{ url_for('static', filename='images/biryani.jpg') }}" alt="Signature Chicken Biryani" />
+      </div>
+
       <div class="floating-badge top-left">
         <span>🍛</span>
         <div>
@@ -104,9 +146,10 @@
 {% block extra_scripts %}
 <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
 <script>
-  // Interactive 3D WebGL Floating Core & Orbital Spice Rings
+  // Three.js Orbital Rings & Spark Field synced with 3D Floating Biryani Platter
   (function () {
     const canvas = document.getElementById("hero3dCanvas");
+    const dishOrb = document.getElementById("heroDishOrb");
     if (!canvas || typeof THREE === "undefined") return;
 
     const wrap = canvas.parentElement;
@@ -118,47 +161,41 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(wrap.clientWidth, wrap.clientHeight);
 
-    // Lighting
-    const ambient = new THREE.AmbientLight(0xffffff, 0.7);
-    scene.add(ambient);
-    const keyLight = new THREE.PointLight(0xff7a2f, 45, 20);
+    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+    const keyLight = new THREE.PointLight(0xff7a2f, 50, 20);
     keyLight.position.set(4, 4, 5);
     scene.add(keyLight);
     const rimLight = new THREE.PointLight(0x6366f1, 30, 20);
     rimLight.position.set(-4, -3, 3);
     scene.add(rimLight);
 
-    // Sculpted 3D Centerpiece Group
     const group = new THREE.Group();
     scene.add(group);
 
-    const coreGeo = new THREE.TorusKnotGeometry(1.15, 0.34, 140, 24);
-    const coreMat = new THREE.MeshStandardMaterial({
-      color: 0xff6b2c,
-      metalness: 0.65,
-      roughness: 0.22,
-      emissive: 0x3b1204,
-    });
-    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
-    group.add(coreMesh);
+    // Primary Golden Orbital Ring
+    const ring1 = new THREE.Mesh(
+      new THREE.TorusGeometry(2.1, 0.035, 16, 120),
+      new THREE.MeshStandardMaterial({ color: 0xffb347, metalness: 0.85, roughness: 0.15 })
+    );
+    ring1.rotation.x = Math.PI / 2.6;
+    ring1.rotation.y = 0.25;
+    group.add(ring1);
 
-    // Outer Orbital Glass Ring
-    const ringGeo = new THREE.TorusGeometry(2.15, 0.04, 16, 100);
-    const ringMat = new THREE.MeshStandardMaterial({
-      color: 0xffc36b,
-      metalness: 0.85,
-      roughness: 0.15,
-    });
-    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
-    ringMesh.rotation.x = Math.PI / 2.6;
-    group.add(ringMesh);
+    // Secondary Accent Ring
+    const ring2 = new THREE.Mesh(
+      new THREE.TorusGeometry(2.45, 0.02, 16, 120),
+      new THREE.MeshStandardMaterial({ color: 0xff6b2c, metalness: 0.7, roughness: 0.25 })
+    );
+    ring2.rotation.x = -Math.PI / 3.1;
+    ring2.rotation.y = -0.3;
+    group.add(ring2);
 
-    // Floating 3D Spark Particles
-    const pCount = 90;
+    // Floating 3D Spice/Spark Particles
+    const pCount = 110;
     const pGeo = new THREE.BufferGeometry();
     const positions = new Float32Array(pCount * 3);
     for (let i = 0; i < pCount; i++) {
-      const r = 2.4 + Math.random() * 1.8;
+      const r = 2.2 + Math.random() * 1.9;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -166,25 +203,34 @@
       positions[i * 3 + 2] = r * Math.cos(phi);
     }
     pGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-    const pMat = new THREE.PointsMaterial({ color: 0xffb347, size: 0.06, transparent: true, opacity: 0.85 });
-    const particles = new THREE.Points(pGeo, pMat);
+    const particles = new THREE.Points(
+      pGeo,
+      new THREE.PointsMaterial({ color: 0xffb347, size: 0.06, transparent: true, opacity: 0.85 })
+    );
     group.add(particles);
 
-    // Mouse Parallax Interaction
     let targetX = 0, targetY = 0;
     wrap.addEventListener("mousemove", (e) => {
       const rect = wrap.getBoundingClientRect();
       targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 1.1;
       targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 1.1;
+      if (dishOrb) {
+        dishOrb.style.transform = `translate(-50%, -50%) perspective(800px) rotateY(${targetX * 18}deg) rotateX(${-targetY * 18}deg) scale(1.04)`;
+      }
     });
-    wrap.addEventListener("mouseleave", () => { targetX = 0; targetY = 0; });
+    wrap.addEventListener("mouseleave", () => {
+      targetX = 0;
+      targetY = 0;
+      if (dishOrb) {
+        dishOrb.style.transform = "translate(-50%, -50%) perspective(800px) rotateY(0deg) rotateX(0deg) scale(1)";
+      }
+    });
 
     function animate() {
       requestAnimationFrame(animate);
-      coreMesh.rotation.x += 0.006;
-      coreMesh.rotation.y += 0.009;
-      ringMesh.rotation.z -= 0.005;
-      particles.rotation.y += 0.002;
+      ring1.rotation.z -= 0.005;
+      ring2.rotation.z += 0.004;
+      particles.rotation.y += 0.0025;
 
       group.rotation.y += (targetX - group.rotation.y) * 0.06;
       group.rotation.x += (targetY - group.rotation.x) * 0.06;
