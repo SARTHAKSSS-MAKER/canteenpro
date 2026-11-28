@@ -1,38 +1,70 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Support</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-</head>
-<body style="background-color: #f2f2f2; text-align: center; padding: 50px;">
+{% extends "base.html" %}
+{% block title %}Support Desk — CanteenPro 2.0{% endblock %}
 
-    <h1 style="font-size: 2.5em; margin-bottom: 20px;">Support</h1>
-
-    <p style="font-size: 1.2em;">If you have any questions, feel free to contact us.</p>
-
-    <div style="margin-top: 20px;">
-        <p style="font-size: 1.2em; font-weight: bold;">Phone: 
-            <a href="tel:+918766073743" style="color: purple; text-decoration: none;">+91 8766073743</a>
-        </p>
-        <p style="font-size: 1.2em; font-weight: bold;">Email: 
-            <a href="mailto:sarthakpoojary2005@gmail.com" style="color: purple; text-decoration: none;">sarthakpoojary2005@gmail.com</a>
-        </p>
+{% block content %}
+<section class="container" style="padding-top:28px;max-width:920px;">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Canteen Help Desk</h1>
+      <p class="section-sub">Report an order issue or request a menu addition.</p>
     </div>
+  </div>
 
-    <div style="margin-top: 30px;">
-        <a href="{{ url_for('home') }}" style="
-            padding: 12px 25px;
-            background-color: orange;
-            color: white;
-            text-decoration: none;
-            border-radius: 10px;
-            font-weight: bold;
-            transition: background-color 0.3s;
-            margin-right: 10px;
-        ">Back to Home</a>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;">
+    <form id="supportForm" class="glass-panel">
+      <h3 style="margin-bottom:16px;">Open a Ticket</h3>
+      <div class="form-group">
+        <label class="form-label" for="ticketSubject">Subject</label>
+        <input class="form-control" type="text" id="ticketSubject" placeholder="e.g., Missing item in Order #4" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="ticketMessage">Message</label>
+        <textarea class="form-control" id="ticketMessage" rows="4" placeholder="Describe what happened..." required></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary w-full">Submit Ticket</button>
+    </form>
+
+    <div class="glass-panel">
+      <h3 style="margin-bottom:16px;">Your Recent Tickets</h3>
+      {% if not tickets %}
+        <p style="color:var(--muted);font-size:0.92rem;">No support tickets submitted yet.</p>
+      {% else %}
+        <div style="display:flex;flex-direction:column;gap:12px;">
+          {% for t in tickets %}
+          <div style="padding:14px;border-radius:12px;background:rgba(255,255,255,0.04);border:1px solid var(--border);">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <strong>{{ t.subject }}</strong>
+              <span class="status-badge status-Preparing">{{ t.status }}</span>
+            </div>
+            <p style="color:var(--muted);font-size:0.86rem;">{{ t.message }}</p>
+          </div>
+          {% endfor %}
+        </div>
+      {% endif %}
     </div>
+  </div>
+</section>
+{% endblock %}
 
-</body>
-</html>
+{% block extra_scripts %}
+<script>
+document.getElementById("supportForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const res = await fetch("/support", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      subject: document.getElementById("ticketSubject").value.trim(),
+      message: document.getElementById("ticketMessage").value.trim(),
+    }),
+  });
+  const data = await res.json();
+  if (res.ok) {
+    showToast(data.message);
+    setTimeout(() => window.location.reload(), 600);
+  } else {
+    showToast(data.error || "Could not submit ticket", "error");
+  }
+});
+</script>
+{% endblock %}

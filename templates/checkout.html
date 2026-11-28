@@ -1,96 +1,92 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Checkout</title>
-    <link rel="stylesheet"
-    href="{{url_for('static',
-    filename='styles.css')}}">
-</head>
-<body>
-    <h2>Checkout</h2>
+{% extends "base.html" %}
+{% block title %}Checkout — CanteenPro 2.0{% endblock %}
 
-    <h3>Your Cart</h3>
-    <table border="1">
-        <thead>
-            <tr>
-                <th>Item Name</th>
-                <th>Price</th>
-                <th>Quantity</th>
-            </tr>
-        </thead>
-        <tbody id="cart-items"></tbody>
-    </table>
-    <p><strong>Total: ₹<span id="total-price">0.00</span></strong></p>
-    
-    <p id="empty-cart-message" style="display: none;">Your cart is empty.</p>
+{% block content %}
+<section class="container" style="padding-top:28px;max-width:920px;">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Confirm &amp; Place Order</h1>
+      <p class="section-sub">Verified server-side pricing. Your order goes straight to the live kitchen board.</p>
+    </div>
+  </div>
 
-    <button id="place-order-btn" style="display: none;">Place Order</button>
+  <div style="display:grid;grid-template-columns:1.1fr 0.9fr;gap:24px;align-items:start;">
+    <form id="checkoutForm" class="glass-panel">
+      <h3 style="margin-bottom:18px;">Pickup &amp; Payment Details</h3>
 
-    <a href="{{ url_for('cart') }}" style="background-color: orange; color: white; padding: 10px 20px; text-decoration: none; border: none; margin-right: 10px;">Back to Cart</a>
+      <div class="form-group">
+        <label class="form-label">Ordering As</label>
+        <input class="form-control" type="text" value="{{ current_user.name }} ({{ current_user.email }})" disabled />
+      </div>
 
-    <a href="{{ url_for('home') }}" style="background-color: orange; color: white; padding: 10px 20px; text-decoration: none; border: none;">Back to Home</a>
+      <div class="form-group">
+        <label class="form-label" for="paymentMethod">Payment Method</label>
+        <select class="form-control" id="paymentMethod">
+          <option value="UPI / QR at Counter">UPI / QR Scan at Counter</option>
+          <option value="Cash on Pickup">Cash on Pickup</option>
+          <option value="Campus Smart Card">Campus Smart Card</option>
+        </select>
+      </div>
 
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            loadCart();
-        });
+      <div class="form-group">
+        <label class="form-label" for="pickupNote">Kitchen Note (Optional)</label>
+        <textarea class="form-control" id="pickupNote" rows="3" placeholder="e.g., Less spicy, extra tissue, picking up in 10 mins..."></textarea>
+      </div>
 
-        function loadCart() {
-            const cartTable = document.getElementById("cart-items");
-            const totalPriceEl = document.getElementById("total-price");
-            const emptyCartMessage = document.getElementById("empty-cart-message");
-            const placeOrderBtn = document.getElementById("place-order-btn");
-            const cart = JSON.parse(localStorage.getItem("cart")) || [];
-            cartTable.innerHTML = "";
-            let totalPrice = 0;
+      <button type="submit" id="placeOrderBtn" class="btn btn-primary w-full">Confirm &amp; Send to Kitchen 🔥</button>
+    </form>
 
-            if (cart.length === 0) {
-                emptyCartMessage.style.display = "block";
-                placeOrderBtn.style.display = "none";
-                return;
-            }
+    <div class="glass-panel">
+      <h3 style="margin-bottom:14px;">Order Summary</h3>
+      <div id="checkoutSummaryList" style="margin-bottom:16px;"></div>
+      <div style="display:flex;justify-content:space-between;font-size:1.25rem;font-weight:700;padding-top:12px;">
+        <span>Total Payable</span>
+        <span id="checkoutTotalAmount" style="color:var(--accent-2);">₹0.00</span>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
 
-            emptyCartMessage.style.display = "none";
-            placeOrderBtn.style.display = "block";
+{% block extra_scripts %}
+<script>
+document.getElementById("checkoutForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const cart = getCart();
+  if (cart.length === 0) {
+    showToast("Your tray is empty!", "error");
+    return;
+  }
 
-            cart.forEach(item => {
-                totalPrice += item.price * item.quantity;
-                cartTable.innerHTML += `
-                    <tr>
-                        <td>${item.name}</td>
-                        <td>₹${item.price.toFixed(2)}</td>
-                        <td>${item.quantity}</td>
-                    </tr>
-                `;
-            });
+  const btn = document.getElementById("placeOrderBtn");
+  btn.disabled = true;
+  btn.textContent = "Sending to Kitchen...";
 
-            totalPriceEl.textContent = totalPrice.toFixed(2);
-        }
-
-        document.getElementById("place-order-btn").addEventListener("click", function () {
-            let cart = JSON.parse(localStorage.getItem("cart")) || [];
-            if (cart.length === 0) {
-                alert("Your cart is empty!");
-                return;
-            }
-
-            fetch("/place_order", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ items: cart })
-            })
-            .then(response => response.json())
-            .then(data => {
-                alert(data.message || data.error);
-                if (data.message) {
-                    localStorage.removeItem("cart");
-                    window.location.href = "/order_history";
-                }
-            })
-            .catch(error => console.error("Error:", error));
-        });
-    </script>
-</body>
-</html>
+  try {
+    const res = await fetch("/place_order", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        items: cart.map((i) => ({ id: i.id, quantity: i.quantity })),
+        payment_method: document.getElementById("paymentMethod").value,
+        pickup_note: document.getElementById("pickupNote").value.trim(),
+      }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      clearCart();
+      showToast(data.message);
+      setTimeout(() => (window.location.href = "/order_history"), 650);
+    } else {
+      showToast(data.error || "Could not place order", "error");
+      btn.disabled = false;
+      btn.textContent = "Confirm & Send to Kitchen 🔥";
+    }
+  } catch {
+    showToast("Network error while placing order", "error");
+    btn.disabled = false;
+    btn.textContent = "Confirm & Send to Kitchen 🔥";
+  }
+});
+</script>
+{% endblock %}

@@ -1,49 +1,68 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Profile</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f2f2f2;
-            text-align: center;
-            padding: 20px;
-        }
-        h2 {
-            color: #000;
-            font-size: 36px;
-            margin-bottom: 20px;
-        }
-        p {
-            font-size: 20px;
-            margin-bottom: 30px;
-        }
-        .button {
-            display: inline-block;
-            padding: 12px 25px;
-            margin: 10px;
-            background-color: orange;
-            color: white;
-            text-decoration: none;
-            font-weight: bold;
-            border-radius: 10px;
-            transition: background-color 0.3s;
-        }
-        .button:hover {
-            background-color: darkorange;
-        }
-    </style>
-</head>
-<body>
+{% extends "base.html" %}
+{% block title %}My Profile — CanteenPro 2.0{% endblock %}
 
-    <h2>Your Profile</h2>
-    <p>Email: {{ user.email }}</p>
+{% block content %}
+<section class="container" style="padding-top:28px;max-width:780px;">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Account Profile</h1>
+      <p class="section-sub">Manage your display name, security, and dining stats.</p>
+    </div>
+  </div>
 
-    <a href="{{ url_for('home') }}" class="button">Back to Home</a>
-    <a href="{{ url_for('logout') }}" class="button">Logout</a>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:24px;">
+    <div class="glass-panel" style="padding:20px;">
+      <div class="metric-lbl">Role</div>
+      <div class="metric-val" style="text-transform:capitalize;color:var(--accent-2);">{{ current_user.role }}</div>
+    </div>
+    <div class="glass-panel" style="padding:20px;">
+      <div class="metric-lbl">Orders Placed</div>
+      <div class="metric-val">{{ total_orders }}</div>
+    </div>
+    <div class="glass-panel" style="padding:20px;">
+      <div class="metric-lbl">Total Spent</div>
+      <div class="metric-val">₹{{ '%.0f'|format(total_spent) }}</div>
+    </div>
+  </div>
 
-</body>
-</html>
+  <form id="profileForm" class="glass-panel">
+    <h3 style="margin-bottom:18px;">Update Settings</h3>
+    <div class="form-group">
+      <label class="form-label">Email Address</label>
+      <input class="form-control" type="email" value="{{ current_user.email }}" disabled />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="profileName">Display Name</label>
+      <input class="form-control" type="text" id="profileName" value="{{ current_user.name }}" required />
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="profilePassword">New Password (leave blank to keep current)</label>
+      <input class="form-control" type="password" id="profilePassword" minlength="6" placeholder="Min 6 characters" />
+    </div>
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+  </form>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.getElementById("profileForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const res = await fetch("/profile", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: document.getElementById("profileName").value.trim(),
+      new_password: document.getElementById("profilePassword").value.trim(),
+    }),
+  });
+  const data = await res.json();
+  if (res.ok) {
+    showToast(data.message);
+    setTimeout(() => window.location.reload(), 600);
+  } else {
+    showToast(data.error || "Update failed", "error");
+  }
+});
+</script>
+{% endblock %}

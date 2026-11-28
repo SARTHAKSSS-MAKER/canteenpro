@@ -1,22 +1,64 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login</title>
-    <link rel="stylesheet"
-    href="{{url_for('static',
-    filename='styles.css')}}">
-</head>
-<body>
-    <h2>Login</h2>
-    <form action="{{ url_for('login') }}" method="POST">
-        <label for="email">Email:</label>
-        <input type="email" name="email" required><br><br>
-        <label for="password">Password:</label>
-        <input type="password" name="password" required><br><br>
-        <button type="submit">Login</button>
+{% extends "base.html" %}
+{% block title %}Login — CanteenPro 2.0{% endblock %}
+
+{% block content %}
+<section class="container" style="padding-top:42px;max-width:460px;">
+  <div class="glass-panel">
+    <div style="text-align:center;margin-bottom:24px;">
+      <span class="eyebrow" style="margin-bottom:10px;">🔐 Welcome Back</span>
+      <h1 style="font-size:1.85rem;">Sign in to CanteenPro</h1>
+      <p style="color:var(--muted);font-size:0.9rem;margin-top:6px;">Order fast, track live kitchen status, and skip the queue.</p>
+    </div>
+
+    <form id="loginForm">
+      <div class="form-group">
+        <label class="form-label" for="loginEmail">Email Address</label>
+        <input class="form-control" type="email" id="loginEmail" placeholder="you@college.edu" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="loginPassword">Password</label>
+        <input class="form-control" type="password" id="loginPassword" placeholder="••••••••" required />
+      </div>
+      <button type="submit" class="btn btn-primary w-full" style="margin-top:6px;">Sign In &rarr;</button>
     </form>
-    <p>Don't have an account? <a href="{{ url_for('signup') }}">Signup</a></p>
-</body>
-</html>
+
+    <div style="margin:22px 0;display:flex;align-items:center;gap:12px;color:var(--muted);font-size:0.8rem;">
+      <span style="flex:1;height:1px;background:var(--border);"></span>
+      <span>1-CLICK DEMO ACCESS</span>
+      <span style="flex:1;height:1px;background:var(--border);"></span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <button type="button" onclick="demoLogin('student')" class="btn btn-ghost btn-sm">🎓 Student Demo</button>
+      <button type="button" onclick="demoLogin('admin')" class="btn btn-ghost btn-sm">⚡ Admin Demo</button>
+    </div>
+
+    <p style="text-align:center;color:var(--muted);font-size:0.88rem;margin-top:20px;">
+      New here? <a href="{{ url_for('signup') }}" style="color:var(--accent-2);font-weight:600;">Create an account</a>
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+
+  const res = await fetch("/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  const data = await res.json();
+  if (res.ok) {
+    showToast(data.message);
+    setTimeout(() => (window.location.href = data.redirect), 450);
+  } else {
+    showToast(data.error || "Invalid credentials", "error");
+  }
+});
+</script>
+{% endblock %}

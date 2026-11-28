@@ -1,46 +1,203 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Food Ordering System</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-</head>
-<body>
-    <header>
-        <h1>Welcome to Food Ordering System</h1>
-        <nav>
-            <ul>
-                {% if not current_user.is_authenticated %}
-                    <li><a href="{{ url_for('signup') }}">Sign Up</a></li>
-                    <li><a href="{{ url_for('login') }}">Login</a></li>
-                {% else %}
-                    <li><a href="{{ url_for('home') }}">Home</a></li>
-                    <li><a href="{{ url_for('menu') }}">Menu</a></li>
-                    <li><a href="{{ url_for('cart') }}">Cart</a></li>
-                    <li><a href="{{ url_for('checkout') }}">Checkout</a></li>
-                    <li><a href="{{ url_for('order_history') }}">Order History</a></li>
-                    <li><a href="{{ url_for('profile') }}">Profile</a></li>
-                    <li><a href="{{ url_for('support') }}">Support</a></li>
-                    <li><a href="{{ url_for('logout') }}">Logout</a></li>
-                {% endif %}
-            </ul>
-        </nav>
-    </header>
+{% extends "base.html" %}
+{% block title %}CanteenPro 2.0 — Next-Gen Campus Ordering{% endblock %}
 
-    <section>
-        {% if current_user.is_authenticated %}
-            <h2>Hello, {{ current_user.email }}!</h2>
-            <p>Welcome to the Food Ordering System. Enjoy browsing our menu and placing your orders!</p>
-           
+{% block content %}
+<section class="hero-section">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">⚡ Live Kitchen Queue • Zero Wait Time</span>
+      <h1 class="hero-title">
+        Skip the Canteen Line.<br />
+        <span class="gradient-text">Order in 3D Speed.</span>
+      </h1>
+      <p class="hero-subtitle">
+        Browse 35+ fresh campus meals and chilled drinks, customize your tray in real time, and pick up your order straight from the counter when it turns Ready.
+      </p>
+      <div class="hero-cta">
+        <a href="{{ url_for('menu') }}" class="btn btn-primary">Explore Full Menu &rarr;</a>
+        {% if not current_user.is_authenticated %}
+          <button onclick="demoLogin('student')" class="btn btn-ghost">Try Student Demo</button>
+          <button onclick="demoLogin('admin')" class="btn btn-ghost">Try Admin Demo</button>
         {% else %}
-            <h2>Welcome to the Food Ordering System</h2>
-            <p>Please <a href="{{ url_for('signup') }}">sign up</a> or <a href="{{ url_for('login') }}">log in</a> to start ordering your favorite food!</p>
+          <a href="{{ url_for('order_history') }}" class="btn btn-ghost">Track My Orders</a>
         {% endif %}
-    </section>
+      </div>
+      <div class="hero-metrics">
+        <div>
+          <div class="metric-val">{{ total_dishes }}+</div>
+          <div class="metric-lbl">Fresh Dishes &amp; Drinks</div>
+        </div>
+        <div>
+          <div class="metric-val">&lt; 8 min</div>
+          <div class="metric-lbl">Avg. Prep Speed</div>
+        </div>
+        <div>
+          <div class="metric-val">{{ total_orders + 120 }}+</div>
+          <div class="metric-lbl">Orders Served</div>
+        </div>
+      </div>
+    </div>
 
-    <footer>
-        <p>&copy; 2025 Food Ordering System. All Rights Reserved.</p>
-    </footer>
-</body>
-</html>
+    <!-- Interactive Three.js 3D Stage -->
+    <div class="stage-3d-wrap">
+      <canvas id="hero3dCanvas"></canvas>
+      <div class="floating-badge top-left">
+        <span>🍛</span>
+        <div>
+          <strong>Chicken Biryani</strong>
+          <div style="color:var(--accent-2);font-size:0.76rem;">₹300 • Most Ordered</div>
+        </div>
+      </div>
+      <div class="floating-badge bottom-right">
+        <span>⚡</span>
+        <div>
+          <strong>Live Kitchen Sync</strong>
+          <div style="color:#34d399;font-size:0.76rem;">Instant Counter Pickup</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container" style="margin-top: 24px;">
+  <div class="section-header">
+    <div>
+      <h2 class="section-title">Trending on Campus</h2>
+      <p class="section-sub">Hover over any dish card to experience the 3D spatial preview.</p>
+    </div>
+    <a href="{{ url_for('menu') }}" class="btn btn-ghost btn-sm">View All 35 Items &rarr;</a>
+  </div>
+
+  <div class="dish-grid">
+    {% for item in featured_items %}
+    <article class="dish-card" data-tilt-3d>
+      <div class="card-glare"></div>
+      <div class="dish-media">
+        {% if item.image_file %}
+          <img src="{{ url_for('static', filename='images/' + item.image_file) }}" alt="{{ item.name }}" loading="lazy" />
+        {% else %}
+          <div class="dish-art {{ item.category|lower }}">
+            <span class="dish-art-emoji">{{ '🍛' if item.category == 'Food' else '🥤' }}</span>
+          </div>
+        {% endif %}
+        <span class="cat-tag">{{ item.category }}</span>
+      </div>
+      <div class="dish-body">
+        <h3 class="dish-name">{{ item.name }}</h3>
+        <p class="dish-desc">{{ item.description }}</p>
+        <div class="dish-footer">
+          <span class="dish-price">₹{{ '%.0f'|format(item.price) }}</span>
+          <button
+            class="btn btn-primary btn-sm js-add-cart"
+            data-id="{{ item.id }}"
+            data-name="{{ item.name }}"
+            data-price="{{ item.price }}"
+          >+ Add</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+<script>
+  // Interactive 3D WebGL Floating Core & Orbital Spice Rings
+  (function () {
+    const canvas = document.getElementById("hero3dCanvas");
+    if (!canvas || typeof THREE === "undefined") return;
+
+    const wrap = canvas.parentElement;
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, wrap.clientWidth / wrap.clientHeight, 0.1, 100);
+    camera.position.z = 6.2;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+
+    // Lighting
+    const ambient = new THREE.AmbientLight(0xffffff, 0.7);
+    scene.add(ambient);
+    const keyLight = new THREE.PointLight(0xff7a2f, 45, 20);
+    keyLight.position.set(4, 4, 5);
+    scene.add(keyLight);
+    const rimLight = new THREE.PointLight(0x6366f1, 30, 20);
+    rimLight.position.set(-4, -3, 3);
+    scene.add(rimLight);
+
+    // Sculpted 3D Centerpiece Group
+    const group = new THREE.Group();
+    scene.add(group);
+
+    const coreGeo = new THREE.TorusKnotGeometry(1.15, 0.34, 140, 24);
+    const coreMat = new THREE.MeshStandardMaterial({
+      color: 0xff6b2c,
+      metalness: 0.65,
+      roughness: 0.22,
+      emissive: 0x3b1204,
+    });
+    const coreMesh = new THREE.Mesh(coreGeo, coreMat);
+    group.add(coreMesh);
+
+    // Outer Orbital Glass Ring
+    const ringGeo = new THREE.TorusGeometry(2.15, 0.04, 16, 100);
+    const ringMat = new THREE.MeshStandardMaterial({
+      color: 0xffc36b,
+      metalness: 0.85,
+      roughness: 0.15,
+    });
+    const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+    ringMesh.rotation.x = Math.PI / 2.6;
+    group.add(ringMesh);
+
+    // Floating 3D Spark Particles
+    const pCount = 90;
+    const pGeo = new THREE.BufferGeometry();
+    const positions = new Float32Array(pCount * 3);
+    for (let i = 0; i < pCount; i++) {
+      const r = 2.4 + Math.random() * 1.8;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
+      positions[i * 3 + 1] = r * Math.sin(phi) * Math.sin(theta);
+      positions[i * 3 + 2] = r * Math.cos(phi);
+    }
+    pGeo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    const pMat = new THREE.PointsMaterial({ color: 0xffb347, size: 0.06, transparent: true, opacity: 0.85 });
+    const particles = new THREE.Points(pGeo, pMat);
+    group.add(particles);
+
+    // Mouse Parallax Interaction
+    let targetX = 0, targetY = 0;
+    wrap.addEventListener("mousemove", (e) => {
+      const rect = wrap.getBoundingClientRect();
+      targetX = ((e.clientX - rect.left) / rect.width - 0.5) * 1.1;
+      targetY = ((e.clientY - rect.top) / rect.height - 0.5) * 1.1;
+    });
+    wrap.addEventListener("mouseleave", () => { targetX = 0; targetY = 0; });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      coreMesh.rotation.x += 0.006;
+      coreMesh.rotation.y += 0.009;
+      ringMesh.rotation.z -= 0.005;
+      particles.rotation.y += 0.002;
+
+      group.rotation.y += (targetX - group.rotation.y) * 0.06;
+      group.rotation.x += (targetY - group.rotation.x) * 0.06;
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener("resize", () => {
+      if (!wrap.clientWidth) return;
+      camera.aspect = wrap.clientWidth / wrap.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+    });
+  })();
+</script>
+{% endblock %}

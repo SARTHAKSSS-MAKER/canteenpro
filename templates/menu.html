@@ -1,270 +1,56 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Menu</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-  <script defer src="{{ url_for('static', filename='script.js') }}"></script>
-  <style>
-    body {
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-      margin: 0;
-      background-color: #f5f5f5;
-    }
-    header {
-      background-color: #ff6600;
-      padding: 20px;
-      text-align: center;
-      color: white;
-      font-size: 36px;
-      font-weight: bold;
-    }
-    .top-buttons {
-      display: flex;
-      justify-content: space-between;
-      padding: 20px;
-    }
-    .top-buttons a {
-      padding: 12px 25px;
-      background-color: orange;
-      color: white;
-      text-decoration: none;
-      border-radius: 10px;
-      font-weight: bold;
-      transition: background-color 0.3s;
-    }
-    .top-buttons a:hover {
-      background-color: #e65c00;
-    }
-    .container {
-      display: flex;
-      gap: 20px;
-      padding: 20px;
-    }
-    .image-column {
-      width: 30%;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-    .image-card {
-      background: white;
-      border-radius: 15px;
-      overflow: hidden;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-      transition: transform 0.3s ease;
-    }
-    .image-card:hover {
-      transform: scale(1.05);
-    }
-    .image-card img {
-      width: 100%;
-      height: 220px;
-      object-fit: contain;
-    }
-    .beverage-images{
-        margin-top: 250px;
-    }
-    .menu-table {
-      width: 70%;
-      background: white;
-      border-radius: 15px;
-      padding: 20px;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-    th, td {
-      padding: 12px;
-      text-align: center;
-      border-bottom: 1px solid #ddd;
-    }
-    thead th {
-      background-color: #ff6600;
-      color: white;
-      font-weight: bold;
-      font-size: 18px;
-    }
-    tbody tr:nth-child(even) {
-      background-color: #f9f9f9;
-    }
-    .section-header {
-      background-color: #ff6600;
-      color: white;
-      font-weight: bold;
-      font-size: 18px;
-      text-align: center;
-    }
-    .action-buttons {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-    }
-    .action-buttons button {
-      padding: 8px 12px;
-      background-color: orange;
-      color: white;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: background-color 0.3s, transform 0.2s;
-    }
-    .action-buttons button:hover {
-      background-color: #e65c00;
-      transform: scale(1.05);
-    }
-    h2 {
-      text-align: center;
-      color: #333;
-    }
-  </style>
-</head>
+{% extends "base.html" %}
+{% block title %}Menu — CanteenPro 2.0{% endblock %}
 
-<body>
-  <header>Menu</header>
-
-  <div class="top-buttons">
-    <a href="{{ url_for('home') }}">Back to Home</a>
-    <a href="{{ url_for('cart') }}">Go to Cart</a>
+{% block content %}
+<section class="container" style="padding-top: 24px;">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Campus Menu</h1>
+      <p class="section-sub">Freshly cooked dishes &amp; chilled beverages—verified INR pricing.</p>
+    </div>
   </div>
 
-  <div class="container">
-
-    <!-- Images Column -->
-    <div class="image-column">
-      <h2>Food</h2>
-      <div class="image-card">
-        <img src="{{ url_for('static', filename='images/biryani.jpg') }}" alt="Biryani">
-      </div>
-      <div class="image-card">
-        <img src="{{ url_for('static', filename='images/shawarma.jpg') }}" alt="Shawarma">
-      </div>
-      <div class="image-card">
-        <img src="{{ url_for('static', filename='images/dry lollipop.jpg') }}" alt="Dry Lollipop">
-      </div>
-      <div class="image-card">
-        <img src="{{ url_for('static', filename='images/veg noodles.jpg') }}" alt="Veg Noodles">
-      </div>
-      
-      <div class="beverage-images"></div>
-      <h2>Beverages</h2>
-      <div class="image-card">
-        <img src="{{ url_for('static', filename='images/maaza.jpg') }}" alt="Maaza">
-      </div>
-      <div class="image-card">
-        <img src="{{ url_for('static', filename='images/red bull.jpg') }}" alt="Red Bull">
-      </div>
-      <div class="image-card">
-        <img src="{{ url_for('static', filename='images/black tea.jpg') }}" alt="Black Tea">
-      </div>
-      <div class="image-card">
-        <img src="{{ url_for('static', filename='images/coffee cappuccino.jpg') }}" alt="Coffee Cappuccino">
-      </div>
+  <div class="menu-toolbar">
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" id="menuSearchInput" placeholder="Search Biryani, Shawarma, Coffee, Red Bull..." />
     </div>
-
-    <!-- Menu Table -->
-    <div class="menu-table">
-      <main>
-        <table>
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Name</th>
-              <th>Category</th>
-              <th>Price</th>
-              <th>Action</th>
-            </tr>
-          </thead>
-          <tbody id="menuTableBody">
-            {% if menu_items %}
-              
-              <!-- Food Section -->
-              <tr><td class="section-header" colspan="5">Food Items</td></tr>
-              {% for item in menu_items if item.category == 'Food' %}
-              <tr>
-                <td>{{ item.id }}</td>
-                <td>{{ item.name }}</td>
-                <td>{{ item.category }}</td>
-                <td>₹{{ item.price }}</td>
-                <td>
-                  <div class="action-buttons">
-                    <button class="add-to-cart" data-id="{{ item.id }}" data-name="{{ item.name }}" data-price="{{ item.price }}">Add to Cart</button>
-                    <button class="remove-from-cart" data-id="{{ item.id }}">Remove</button>
-                  </div>
-                </td>
-              </tr>
-              {% endfor %}
-
-              <!-- Beverages Section -->
-              <tr><td class="section-header" colspan="5">Beverages</td></tr>
-              {% for item in menu_items if item.category == 'Beverage' %}
-              <tr>
-                <td>{{ item.id }}</td>
-                <td>{{ item.name }}</td>
-                <td>{{ item.category }}</td>
-                <td>₹{{ item.price }}</td>
-                <td>
-                  <div class="action-buttons">
-                    <button class="add-to-cart" data-id="{{ item.id }}" data-name="{{ item.name }}" data-price="{{ item.price }}">Add to Cart</button>
-                    <button class="remove-from-cart" data-id="{{ item.id }}">Remove</button>
-                  </div>
-                </td>
-              </tr>
-              {% endfor %}
-            {% else %}
-              <tr><td colspan="5">No menu items available</td></tr>
-            {% endif %}
-          </tbody>
-        </table>
-      </main>
+    <div class="filter-pills">
+      <button class="pill-btn active" data-filter="All">All ({{ menu_items|length }})</button>
+      <button class="pill-btn" data-filter="Food">🍛 Food</button>
+      <button class="pill-btn" data-filter="Beverage">🥤 Beverages</button>
     </div>
-
   </div>
 
-  <script>
-    document.addEventListener("DOMContentLoaded", function () {
-      document.querySelectorAll(".add-to-cart").forEach(button => {
-        button.addEventListener("click", function () {
-          const id = this.getAttribute("data-id");
-          const name = this.getAttribute("data-name");
-          const price = parseFloat(this.getAttribute("data-price"));
-          addToCart(id, name, price);
-        });
-      });
-
-      document.querySelectorAll(".remove-from-cart").forEach(button => {
-        button.addEventListener("click", function () {
-          const id = this.getAttribute("data-id");
-          removeFromCart(id);
-        });
-      });
-    });
-
-    function addToCart(id, name, price) {
-      let cart = JSON.parse(localStorage.getItem("cart")) || [];
-      let existingItem = cart.find(item => item.id === id);
-
-      if (existingItem) {
-        existingItem.quantity += 1;
-      } else {
-        cart.push({ id, name, price, quantity: 1 });
-      }
-
-      localStorage.setItem("cart", JSON.stringify(cart));
-      alert(`${name} added to cart!`);
-    }
-
-    function removeFromCart(id) {
-      let cart = JSON.parse(localStorage.getItem("cart")) || [];
-      cart = cart.filter(item => item.id !== id);
-
-      localStorage.setItem("cart", JSON.stringify(cart));
-      alert("Item removed from cart!");
-    }
-  </script>
-
-</body>
-</html>
+  <div class="dish-grid" id="menuGrid">
+    {% for item in menu_items %}
+    <article class="dish-card" data-tilt-3d data-name="{{ item.name }}" data-category="{{ item.category }}">
+      <div class="card-glare"></div>
+      <div class="dish-media">
+        {% if item.image_file %}
+          <img src="{{ url_for('static', filename='images/' + item.image_file) }}" alt="{{ item.name }}" loading="lazy" />
+        {% else %}
+          <div class="dish-art {{ item.category|lower }}">
+            <span class="dish-art-emoji">{{ '🍲' if item.category == 'Food' else '🧋' }}</span>
+          </div>
+        {% endif %}
+        <span class="cat-tag">{{ item.category }}</span>
+      </div>
+      <div class="dish-body">
+        <h3 class="dish-name">{{ item.name }}</h3>
+        <p class="dish-desc">{{ item.description }}</p>
+        <div class="dish-footer">
+          <span class="dish-price">₹{{ '%.0f'|format(item.price) }}</span>
+          <button
+            class="btn btn-primary btn-sm js-add-cart"
+            data-id="{{ item.id }}"
+            data-name="{{ item.name }}"
+            data-price="{{ item.price }}"
+          >+ Add to Tray</button>
+        </div>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

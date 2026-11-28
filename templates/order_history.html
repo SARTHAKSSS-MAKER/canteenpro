@@ -1,72 +1,93 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Order History</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
-</head>
-<body>
+{% extends "base.html" %}
+{% block title %}My Orders — CanteenPro 2.0{% endblock %}
 
-    <h1>Order History</h1>
+{% block extra_head %}
+<style>
+  .step-bar {
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    margin-bottom: 6px;
+  }
+  .step-bar.done {
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  }
+  .step-label {
+    font-size: 0.74rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .step-label.done {
+    color: var(--text);
+    font-weight: 600;
+  }
+</style>
+{% endblock %}
 
-    <!-- Buttons Container -->
-    <div style="text-align: center; margin: 20px;">
-        <a href="{{ url_for('home') }}" style="
-            padding: 12px 25px;
-            background-color: orange;
-            color: white;
-            text-decoration: none;
-            border-radius: 10px;
-            font-weight: bold;
-            transition: background-color 0.3s;
-            margin-right: 10px;
-        ">Back to Home</a>
-
-        <button onclick="printOrderHistory()" style="
-            padding: 12px 25px;
-            background-color: orange;
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background-color 0.3s;
-        ">Print Order History</button>
+{% block content %}
+<section class="container" style="padding-top:28px;max-width:960px;">
+  <div class="section-header">
+    <div>
+      <h1 class="section-title">Live Orders &amp; History</h1>
+      <p class="section-sub">Track every dish from kitchen prep to counter pickup.</p>
     </div>
+    <a href="{{ url_for('menu') }}" class="btn btn-primary btn-sm">+ Order Again</a>
+  </div>
 
-    <div id="order-history-container">
-        <!-- Check if there are orders -->
-        {% if orders %}
-            {% for order in orders %}
-                <div class="order-item">
-                    <p><strong>Order ID:</strong> {{ order[0] }}</p>
-                    <p><strong>Item ID:</strong> {{ order[2] }}</p>
-                    <p><strong>Quantity:</strong> {{ order[3] }}</p>
-                    <p><strong>Order Date:</strong> {{ order[4] }}</p>
-                </div>
-            {% endfor %}
-        {% else %}
-            <p>No orders found.</p>
+  {% if not orders %}
+    <div class="glass-panel" style="text-align:center;padding:48px 24px;">
+      <h3>No orders yet</h3>
+      <p style="color:var(--muted);margin:10px 0 22px;">Place your first order from our menu and track it live here.</p>
+      <a href="{{ url_for('menu') }}" class="btn btn-primary">Explore Menu</a>
+    </div>
+  {% else %}
+    <div style="display:flex;flex-direction:column;gap:18px;">
+      {% for order in orders %}
+      {% set steps = ['Pending', 'Preparing', 'Ready', 'Completed'] %}
+      {% set current_idx = steps.index(order.status) if order.status in steps else -1 %}
+      <article class="glass-panel" style="padding:22px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--border);">
+          <div>
+            <strong style="font-size:1.12rem;">Order #{{ order.id }}</strong>
+            <div style="color:var(--muted);font-size:0.82rem;">
+              {{ order.created_at.strftime('%d %b %Y • %I:%M %p') }} • {{ order.payment_method }}
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;">
+            <span class="status-badge status-{{ order.status }}">{{ order.status }}</span>
+            <strong style="font-size:1.2rem;color:var(--accent-2);">₹{{ '%.0f'|format(order.total_amount) }}</strong>
+          </div>
+        </div>
+
+        {% if order.status != 'Cancelled' %}
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0;">
+          {% for st in steps %}
+            {% set done = loop.index0 <= current_idx %}
+            <div style="text-align:center;">
+              <div class="step-bar {% if done %}done{% endif %}"></div>
+              <span class="step-label {% if done %}done{% endif %}">{{ st }}</span>
+            </div>
+          {% endfor %}
+        </div>
         {% endif %}
+
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;">
+          {% for item in order.items %}
+          <div style="display:flex;justify-content:space-between;font-size:0.92rem;color:#e5e7eb;">
+            <span>{{ item.item_name }} <span style="color:var(--muted);">× {{ item.quantity }}</span></span>
+            <span>₹{{ '%.0f'|format(item.unit_price * item.quantity) }}</span>
+          </div>
+          {% endfor %}
+        </div>
+
+        {% if order.pickup_note %}
+          <div style="margin-top:12px;padding:8px 12px;border-radius:10px;background:rgba(255,255,255,0.04);font-size:0.84rem;color:var(--muted);">
+            📝 Note: {{ order.pickup_note }}
+          </div>
+        {% endif %}
+      </article>
+      {% endfor %}
     </div>
-
-    <script>
-        function printOrderHistory() {
-            const printContents = document.getElementById('order-history-container').innerHTML;
-            const originalContents = document.body.innerHTML;
-
-            document.body.innerHTML = `
-                <h1 style="text-align: center;">Order History</h1>
-                ${printContents}
-            `;
-
-            window.print();
-            document.body.innerHTML = originalContents;
-            location.reload(); // reload to bring back full page
-        }
-    </script>
-
-</body>
-</html>
-
+  {% endif %}
+</section>
+{% endblock %}

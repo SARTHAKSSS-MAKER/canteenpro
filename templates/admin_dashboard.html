@@ -1,18 +1,180 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard</title>
-</head>
-<body>
-    <h2>Admin Dashboard</h2>
-    <h3>All Orders</h3>
-    <ul>
-        {% for order in orders %}
-            <li>Order ID: {{ order[0] }} - Item ID: {{ order[1] }} - Quantity: {{ order[2] }}</li>
+{% extends "base.html" %}
+{% block title %}Admin Hub — CanteenPro 2.0{% endblock %}
+
+{% block content %}
+<section class="container" style="padding-top:28px;">
+  <div class="section-header">
+    <div>
+      <span class="eyebrow" style="margin-bottom:8px;">⚡ Live Kitchen Operations</span>
+      <h1 class="section-title">Admin Control Hub</h1>
+      <p class="section-sub">Manage incoming orders, update live status, and control menu stock.</p>
+    </div>
+  </div>
+
+  <!-- KPI Cards -->
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-bottom:28px;">
+    <div class="glass-panel" style="padding:20px;">
+      <div class="metric-lbl">Total Revenue</div>
+      <div class="metric-val" style="color:var(--accent-2);">₹{{ '%.0f'|format(stats.revenue) }}</div>
+    </div>
+    <div class="glass-panel" style="padding:20px;">
+      <div class="metric-lbl">Active Kitchen Queue</div>
+      <div class="metric-val" style="color:#60a5fa;">{{ stats.active_orders }}</div>
+    </div>
+    <div class="glass-panel" style="padding:20px;">
+      <div class="metric-lbl">Total Orders</div>
+      <div class="metric-val">{{ stats.total_orders }}</div>
+    </div>
+    <div class="glass-panel" style="padding:20px;">
+      <div class="metric-lbl">Registered Users</div>
+      <div class="metric-val">{{ stats.total_users }}</div>
+    </div>
+  </div>
+
+  <!-- Live Order Queue -->
+  <div class="glass-panel" style="margin-bottom:28px;overflow-x:auto;">
+    <h3 style="margin-bottom:16px;">Incoming Orders</h3>
+    {% if not orders %}
+      <p style="color:var(--muted);">No orders placed yet. Try ordering from the Menu to see live queue updates!</p>
+    {% else %}
+      <table style="width:100%;border-collapse:collapse;min-width:680px;">
+        <thead>
+          <tr style="text-align:left;color:var(--muted);font-size:0.82rem;border-bottom:1px solid var(--border);">
+            <th style="padding:10px;">Order</th>
+            <th style="padding:10px;">Customer</th>
+            <th style="padding:10px;">Items</th>
+            <th style="padding:10px;">Total</th>
+            <th style="padding:10px;">Live Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+          <tr style="border-bottom:1px solid var(--border);font-size:0.9rem;">
+            <td style="padding:12px 10px;"><strong>#{{ order.id }}</strong></td>
+            <td style="padding:12px 10px;">
+              <div>{{ order.user.name }}</div>
+              <div style="color:var(--muted);font-size:0.78rem;">{{ order.user.email }}</div>
+            </td>
+            <td style="padding:12px 10px;">
+              {% for i in order.items %}
+                <div>{{ i.item_name }} × {{ i.quantity }}</div>
+              {% endfor %}
+              {% if order.pickup_note %}
+                <div style="color:var(--accent-2);font-size:0.78rem;">Note: {{ order.pickup_note }}</div>
+              {% endif %}
+            </td>
+            <td style="padding:12px 10px;"><strong>₹{{ '%.0f'|format(order.total_amount) }}</strong></td>
+            <td style="padding:12px 10px;">
+              <select
+                class="form-control"
+                style="padding:8px 10px;width:145px;"
+                data-order-id="{{ order.id }}"
+                onchange="updateOrderStatus(this.dataset.orderId, this.value)"
+              >
+                {% for st in ['Pending', 'Preparing', 'Ready', 'Completed', 'Cancelled'] %}
+                  <option value="{{ st }}" {% if order.status == st %}selected{% endif %}>{{ st }}</option>
+                {% endfor %}
+              </select>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% endif %}
+  </div>
+
+  <!-- Add New Dish + Stock Toggle -->
+  <div style="display:grid;grid-template-columns:0.9fr 1.3fr;gap:24px;align-items:start;">
+    <form id="addDishForm" class="glass-panel">
+      <h3 style="margin-bottom:16px;">Add New Menu Item</h3>
+      <div class="form-group">
+        <label class="form-label">Dish Name</label>
+        <input class="form-control" type="text" id="newDishName" placeholder="e.g., Paneer Tikka Roll" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Category</label>
+        <select class="form-control" id="newDishCategory">
+          <option value="Food">Food</option>
+          <option value="Beverage">Beverage</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Price (₹ INR)</label>
+        <input class="form-control" type="number" min="1" step="1" id="newDishPrice" placeholder="120" required />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Short Description</label>
+        <input class="form-control" type="text" id="newDishDesc" placeholder="Smoky grilled paneer wrapped in warm paratha." />
+      </div>
+      <button type="submit" class="btn btn-primary w-full">+ Add to Live Menu</button>
+    </form>
+
+    <div class="glass-panel" style="max-height:460px;overflow-y:auto;">
+      <h3 style="margin-bottom:16px;">Menu Availability ({{ menu_items|length }} Items)</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        {% for item in menu_items %}
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,0.03);border:1px solid var(--border);">
+          <div>
+            <strong>{{ item.name }}</strong>
+            <div style="color:var(--muted);font-size:0.8rem;">{{ item.category }} • ₹{{ '%.0f'|format(item.price) }}</div>
+          </div>
+          <button
+            class="btn btn-sm {{ 'btn-ghost' if item.is_available else 'btn-danger' }}"
+            data-item-id="{{ item.id }}"
+            onclick="toggleMenuItem(this.dataset.itemId, this)"
+          >{{ 'In Stock' if item.is_available else 'Sold Out' }}</button>
+        </div>
         {% endfor %}
-    </ul>
-    <a href="{{ url_for('home') }}">Back to Home</a>
-</body>
-</html>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function updateOrderStatus(orderId, status) {
+  const res = await fetch(`/api/admin/order/${orderId}/status`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status }),
+  });
+  const data = await res.json();
+  if (res.ok) showToast(data.message);
+  else showToast(data.error || "Status update failed", "error");
+}
+
+async function toggleMenuItem(itemId, btn) {
+  const res = await fetch(`/api/admin/menu/${itemId}/toggle`, { method: "POST" });
+  const data = await res.json();
+  if (res.ok) {
+    btn.textContent = data.is_available ? "In Stock" : "Sold Out";
+    btn.className = `btn btn-sm ${data.is_available ? "btn-ghost" : "btn-danger"}`;
+    showToast(data.message);
+  } else {
+    showToast(data.error || "Toggle failed", "error");
+  }
+}
+
+document.getElementById("addDishForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const res = await fetch("/api/admin/menu/add", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: document.getElementById("newDishName").value.trim(),
+      category: document.getElementById("newDishCategory").value,
+      price: Number(document.getElementById("newDishPrice").value),
+      description: document.getElementById("newDishDesc").value.trim(),
+    }),
+  });
+  const data = await res.json();
+  if (res.ok) {
+    showToast(data.message);
+    setTimeout(() => window.location.reload(), 600);
+  } else {
+    showToast(data.error || "Could not add dish", "error");
+  }
+});
+</script>
+{% endblock %}
